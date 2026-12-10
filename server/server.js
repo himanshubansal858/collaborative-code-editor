@@ -1,6 +1,8 @@
 const express = require("express");
 const { createServer } = require("node:http");
 const { Server } = require("socket.io");
+const Y = require("yjs");
+const documents = new Map();
 
 const app = express();
 const PORT = 5001;
@@ -34,9 +36,28 @@ io.on("connection", (socket) => {
 
         socket.join(room);
         currentRoom = room;
+
+        if (!documents.has(room)) {
+            documents.set(room, new Y.Doc());
+        }
+
+        const doc = documents.get(room);
+        socket.emit("document-sync", Y.encodeStateAsUpdate(doc));
         sendCount(room);
     });
+    socket.on("document-update", (data) => {
+        if (!currentRoom || !(data instanceof Uint8Array)) return;
 
+        const doc = documents.get(currentRoom);
+
+        try {
+            Y.applyUpdate(doc, data);
+        } catch {
+            return;
+        }
+
+        socket.to(currentRoom).emit("document-update", data);
+    });
     socket.on("disconnect", () => {
         if (currentRoom) sendCount(currentRoom);
     });
