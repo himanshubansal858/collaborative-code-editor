@@ -53,12 +53,19 @@ function enableAutosave(room, doc) {
         void saveChanges();
     });
 }
+function initializeProject(doc) {
+    const files = doc.getMap("files");
 
+    if (files.size === 0) {
+        files.set("code", "Main.java");
+    }
+}
 function getRoomDocument(room) {
     if (!documents.has(room)) {
         const loading = loadRoom(room)
             .then((doc) => {
                 enableAutosave(room, doc);
+                initializeProject(doc);
                 return doc;
             })
             .catch((error) => {

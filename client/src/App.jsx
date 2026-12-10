@@ -4,22 +4,22 @@ import { EditorView, basicSetup } from "codemirror";
 import { yCollab } from "y-codemirror.next";
 import { Awareness } from "y-protocols/awareness";
 import * as Y from "yjs";
+import ProjectEditor from "./ProjectEditor";
+import "./App.css";
 
 export default function App() {
   const [roomInput, setRoomInput] = useState("");
   const [room, setRoom] = useState("");
   const [count, setCount] = useState(null);
   const [status, setStatus] = useState("");
-  const editorHost = useRef(null);
+  const [project, setProject] = useState(null);
 
   useEffect(() => {
-    if (!room || !editorHost.current) return;
+    if (!room) return;
 
     const socket = io("http://localhost:5001", { autoConnect: false });
     const doc = new Y.Doc();
-    const sharedText = doc.getText("code");
-    const awareness = new Awareness(doc);
-    let editor;
+    let hasSynced = false;
 
     function sendLocalUpdate(update, origin) {
       if (origin !== socket && socket.connected) {
@@ -43,15 +43,11 @@ export default function App() {
     socket.on("document-sync", (data) => {
       applyServerUpdate(data);
 
-      if (!editor) {
-        editor = new EditorView({
-          doc: sharedText.toString(),
-          extensions: [basicSetup, yCollab(sharedText, awareness)],
-          parent: editorHost.current
-        });
-      } else {
-        // After reconnecting, share edits made while disconnected.
+      if (hasSynced) {
         socket.emit("document-update", Y.encodeStateAsUpdate(doc));
+      } else {
+        hasSynced = true;
+        setProject({ room, doc });
       }
 
       setStatus("Connected");
@@ -77,8 +73,6 @@ export default function App() {
       socket.removeAllListeners();
       socket.disconnect();
       doc.off("update", sendLocalUpdate);
-      editor?.destroy();
-      awareness.destroy();
       doc.destroy();
     };
   }, [room]);
@@ -113,7 +107,9 @@ export default function App() {
           <h2>{room}</h2>
           <p>{status}</p>
           {count !== null && <p>Connected tabs: {count}</p>}
-          <div ref={editorHost} />
+          {project?.room === room && (
+            <ProjectEditor key={room} doc={project.doc} />
+          )}
         </section>
       )}
     </main>
