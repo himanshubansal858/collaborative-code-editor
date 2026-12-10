@@ -3,6 +3,7 @@ const { createServer } = require("node:http");
 const { Server } = require("socket.io");
 const Y = require("yjs");
 const { connectRoomStore, loadRoom, saveRoom } = require("./roomStore");
+const path = require("node:path");
 
 const app = express();
 const PORT = 5001;
@@ -17,6 +18,7 @@ const documents = new Map();
 app.get("/health", (req, res) => {
     res.json({ status: "ok" });
 });
+app.use(express.static(path.join(__dirname, "../client/dist")));
 
 function sendCount(room) {
     const count = io.sockets.adapter.rooms.get(room)?.size ?? 0;

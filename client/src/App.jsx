@@ -1,8 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { io } from "socket.io-client";
-import { EditorView, basicSetup } from "codemirror";
-import { yCollab } from "y-codemirror.next";
-import { Awareness } from "y-protocols/awareness";
 import * as Y from "yjs";
 import ProjectEditor from "./ProjectEditor";
 import "./App.css";
@@ -17,7 +14,11 @@ export default function App() {
   useEffect(() => {
     if (!room) return;
 
-    const socket = io("http://localhost:5001", { autoConnect: false });
+    const serverUrl = import.meta.env.DEV
+      ? "http://localhost:5001"
+      : window.location.origin;
+
+    const socket = io(serverUrl, { autoConnect: false });
     const doc = new Y.Doc();
     let hasSynced = false;
 
@@ -64,9 +65,11 @@ export default function App() {
       setCount(null);
       setStatus("Could not connect. Check that the server is running.");
     });
+
     socket.on("room-error", (message) => {
       setStatus(message);
     });
+
     socket.connect();
 
     return () => {
@@ -79,20 +82,22 @@ export default function App() {
 
   function joinRoom(event) {
     event.preventDefault();
+
     const nextRoom = roomInput.trim();
     if (!nextRoom || nextRoom === room) return;
 
+    setProject(null);
     setCount(null);
     setStatus("Connecting…");
     setRoom(nextRoom);
   }
 
   return (
-    <main>
+    <main className="app-shell">
       <h1>Collaborative Code Editor</h1>
 
-      <form onSubmit={joinRoom}>
-        <label htmlFor="room-id">Room ID </label>
+      <form className="room-form" onSubmit={joinRoom}>
+        <label htmlFor="room-id">Room ID</label>
         <input
           id="room-id"
           value={roomInput}
@@ -103,10 +108,11 @@ export default function App() {
       </form>
 
       {room && (
-        <section aria-live="polite">
+        <section className="room-panel">
           <h2>{room}</h2>
-          <p>{status}</p>
+          <p role="status">{status}</p>
           {count !== null && <p>Connected tabs: {count}</p>}
+
           {project?.room === room && (
             <ProjectEditor key={room} doc={project.doc} />
           )}
