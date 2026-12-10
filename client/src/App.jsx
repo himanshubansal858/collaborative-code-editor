@@ -68,7 +68,9 @@ export default function App() {
       setCount(null);
       setStatus("Could not connect. Check that the server is running.");
     });
-
+    socket.on("room-error", (message) => {
+      setStatus(message);
+    });
     socket.connect();
 
     return () => {
