@@ -70,41 +70,54 @@ export default function ProjectEditor({ doc }) {
 
     return (
         <section className="workspace">
-            <aside aria-label="Project files">
-                <h3>Files</h3>
-                <ul>
+            <aside className="workspace-sidebar" aria-label="Project files">
+                <div className="sidebar-heading">
+                    <div>
+                        <h3>Project files</h3>
+                        <p>Choose a file to edit</p>
+                    </div>
+                    <span className="file-count">{entries.length}</span>
+                </div>
+                <ul className="files-list">
                     {entries.map(([id, label]) => (
                         <li key={id}>
                             <button
+                                className="file-item"
                                 type="button"
                                 aria-pressed={id === activeId}
                                 onClick={() => setActiveId(id)}
                             >
+                                <span className="file-icon" aria-hidden="true" />
                                 {label}
                             </button>
                         </li>
                     ))}
                 </ul>
 
-                <label>
-                    File name{" "}
-                    <input
-                        value={name}
-                        placeholder="Utils.java"
-                        onChange={(event) => setName(event.target.value)}
-                    />
-                </label>
-                <button type="button" onClick={() => saveFileName("create")}>
-                    Create file
-                </button>
-                <button type="button" onClick={() => saveFileName("rename")}>
-                    Rename current file
-                </button>
-                {message && <p role="status">{message}</p>}
+                <div className="file-actions">
+                    <label className="form-field">
+                        <span>New or updated file name</span>
+                        <input
+                            value={name}
+                            placeholder="e.g. Utils.java"
+                            onChange={(event) => setName(event.target.value)}
+                        />
+                    </label>
+                    <button className="button button--primary" type="button" onClick={() => saveFileName("create")}>
+                        Add file
+                    </button>
+                    <button className="button button--secondary" type="button" onClick={() => saveFileName("rename")}>
+                        Rename selected
+                    </button>
+                    {message && <p className="file-message" role="status">{message}</p>}
+                </div>
             </aside>
 
             <div className="editor-pane">
-                <h3>{files.get(activeId)}</h3>
+                <div className="editor-filebar">
+                    <span className="file-icon" aria-hidden="true" />
+                    <h3>{files.get(activeId)}</h3>
+                </div>
                 <div className="editor-host" ref={editorHost} />
             </div>
         </section>

@@ -19,6 +19,9 @@ async function joinRoom() {
     reconnection: false,
     transports: ["websocket"],
     timeout: 90000,
+    extraHeaders: process.env.BENCHMARK_COOKIE
+      ? { cookie: process.env.BENCHMARK_COOKIE }
+      : {},
   });
 
   clients.push({ socket, doc });

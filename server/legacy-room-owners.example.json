@@ -1,0 +1,11 @@
+{
+  "rooms": {
+    "replace-with-room-id": {
+      "ownerEmail": "owner@example.com",
+      "visibility": "private",
+      "members": [
+        "collaborator@example.com"
+      ]
+    }
+  }
+}
